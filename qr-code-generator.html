@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>碰一碰网站二维码生成器</title>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            max-width: 500px;
+            width: 100%;
+        }
+
+        .header {
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #2c3e50;
+            font-size: 2rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .header p {
+            color: #7f8c8d;
+            font-size: 1.1rem;
+        }
+
+        .qr-section {
+            margin: 30px 0;
+        }
+
+        .qr-container {
+            display: inline-block;
+            padding: 20px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+
+        .url-input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 1rem;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .instructions {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 30px;
+            text-align: left;
+        }
+
+        .instructions h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .instructions ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .instructions li {
+            padding: 8px 0;
+            color: #555;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .instructions li::before {
+            content: "✓";
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .deployment-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .option-card {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .option-card:hover {
+            background: #e9ecef;
+            transform: translateY(-2px);
+        }
+
+        .option-card i {
+            font-size: 2rem;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .option-card h4 {
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+
+        .option-card p {
+            color: #7f8c8d;
+            font-size: 0.9rem;
+        }
+
+        .mobile-preview {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .mobile-frame {
+            width: 375px;
+            height: 667px;
+            background: white;
+            border-radius: 30px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .mobile-content {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        .close-mobile {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.5);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            cursor: pointer;
+            z-index: 1001;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-qrcode"></i> 碰一碰二维码</h1>
+            <p>手机扫一扫，立即访问碰一碰网站</p>
+        </div>
+
+        <div class="qr-section">
+            <div class="qr-container">
+                <div id="qrcode"></div>
+            </div>
+            
+            <input type="text" class="url-input" id="urlInput" 
+                   value="https://your-domain.com/index.html" 
+                   placeholder="输入网站URL">
+            
+            <button class="btn" onclick="generateQR()">
+                <i class="fas fa-sync"></i> 生成二维码
+            </button>
+            
+            <button class="btn" onclick="downloadQR()">
+                <i class="fas fa-download"></i> 下载二维码
+            </button>
+            
+            <button class="btn" onclick="previewMobile()">
+                <i class="fas fa-mobile-alt"></i> 手机预览
+            </button>
+        </div>
+
+        <div class="deployment-options">
+            <div class="option-card" onclick="setLocalURL()">
+                <i class="fas fa-desktop"></i>
+                <h4>本地访问</h4>
+                <p>file:// 协议</p>
+            </div>
+            
+            <div class="option-card" onclick="setGitHubURL()">
+                <i class="fab fa-github"></i>
+                <h4>GitHub Pages</h4>
+                <p>免费部署</p>
+            </div>
+            
+            <div class="option-card" onclick="setNetlifyURL()">
+                <i class="fas fa-cloud"></i>
+                <h4>Netlify</h4>
+                <p>一键部署</p>
+            </div>
+            
+            <div class="option-card" onclick="setVercelURL()">
+                <i class="fas fa-rocket"></i>
+                <h4>Vercel</h4>
+                <p>极速部署</p>
+            </div>
+        </div>
+
+        <div class="instructions">
+            <h3><i class="fas fa-info-circle"></i> 使用指南</h3>
+            <ul>
+                <li>选择一个部署方案，点击对应的卡片</li>
+                <li>点击"生成二维码"创建专属二维码</li>
+                <li>点击"下载二维码"保存到本地</li>
+                <li>打印二维码贴在店内显眼位置</li>
+                <li>顾客扫码即可访问碰一碰网站</li>
+            </ul>
+        </div>
+
+        <div class="instructions">
+            <h3><i class="fas fa-lightbulb"></i> 部署建议</h3>
+            <ul>
+                <li><strong>推荐方案</strong>：使用GitHub Pages免费部署</li>
+                <li><strong>测试阶段</strong>：使用本地文件路径</li>
+                <li><strong>正式环境</strong>：使用Netlify或Vercel</li>
+                <li><strong>二维码大小</strong>：建议打印5cm×5cm以上</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- 手机预览弹窗 -->
+    <div class="mobile-preview" id="mobilePreview">
+        <div class="mobile-frame">
+            <button class="close-mobile" onclick="closeMobilePreview()">×</button>
+            <iframe class="mobile-content" id="mobileFrame" src=""></iframe>
+        </div>
+    </div>
+
+    <script>
+        // 初始化二维码
+        function generateQR() {
+            const url = document.getElementById('urlInput').value;
+            const qrcodeDiv = document.getElementById('qrcode');
+            
+            // 清空之前的二维码
+            qrcodeDiv.innerHTML = '';
+            
+            // 生成新的二维码
+            const qr = qrcode(0, 'M');
+            qr.addData(url);
+            qr.make();
+            
+            // 创建二维码图片
+            const qrImg = qr.createImgTag(5);
+            qrcodeDiv.innerHTML = qrImg;
+            
+            // 居中显示
+            qrcodeDiv.style.textAlign = 'center';
+        }
+
+        // 下载二维码
+        function downloadQR() {
+            const url = document.getElementById('urlInput').value;
+            const qr = qrcode(0, 'M');
+            qr.addData(url);
+            qr.make();
+            
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            const tileW = 10;
+            const tileH = 10;
+            canvas.width = qr.getModuleCount() * tileW;
+            canvas.height = qr.getModuleCount() * tileH;
+            
+            for (let row = 0; row < qr.getModuleCount(); row++) {
+                for (let col = 0; col < qr.getModuleCount(); col++) {
+                    ctx.fillStyle = qr.isDark(row, col) ? '#000000' : '#ffffff';
+                    ctx.fillRect(col * tileW, row * tileH, tileW, tileH);
+                }
+            }
+            
+            const link = document.createElement('a');
+            link.download = '碰一碰二维码.png';
+            link.href = canvas.toDataURL();
+            link.click();
+        }
+
+        // 设置不同的URL方案
+        function setLocalURL() {
+            document.getElementById('urlInput').value = 'file:///C:/Users/31889/Desktop/pengpeng-auto-review/index.html';
+            generateQR();
+        }
+
+        function setGitHubURL() {
+            const username = prompt('请输入GitHub用户名:', 'your-username');
+            if (username) {
+                document.getElementById('urlInput').value = `https://${username}.github.io/pengpeng-auto-review/index.html`;
+                generateQR();
+            }
+        }
+
+        function setNetlifyURL() {
+            const sitename = prompt('请输入Netlify站点名称:', 'your-site-name');
+            if (sitename) {
+                document.getElementById('urlInput').value = `https://${sitename}.netlify.app/index.html`;
+                generateQR();
+            }
+        }
+
+        function setVercelURL() {
+            const projectname = prompt('请输入Vercel项目名称:', 'your-project-name');
+            if (projectname) {
+                document.getElementById('urlInput').value = `https://${projectname}.vercel.app/index.html`;
+                generateQR();
+            }
+        }
+
+        // 手机预览
+        function previewMobile() {
+            const url = document.getElementById('urlInput').value;
+            document.getElementById('mobileFrame').src = url;
+            document.getElementById('mobilePreview').style.display = 'flex';
+        }
+
+        function closeMobilePreview() {
+            document.getElementById('mobilePreview').style.display = 'none';
+            document.getElementById('mobileFrame').src = '';
+        }
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 默认生成本地路径的二维码
+            setLocalURL();
+            
+            // 监听URL输入变化
+            document.getElementById('urlInput').addEventListener('input', generateQR);
+        });
+
+        // 键盘快捷键
+        document.addEventListener('keydown', function(e) {
+            if (e.ctrlKey && e.key === 'Enter') {
+                generateQR();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+# 忽略临时文件和目录
+*.tmp
+*.temp
+*.bak
+Thumbs.db
+.DS_Store
+
+# 忽略IDE相关文件
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# 忽略node_modules目录
+node_modules/
+
+# 忽略日志文件
+*.log
+
+# 忽略缓存文件
+*.cache
+
+# 忽略部署相关文件（如果有）
+/dist/
+/build/
+
+# 忽略环境变量文件
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# 忽略系统文件
+*.lnk
+*.pdf
+*.docx
+*.pptx
+*.xlsx
+*.png
+*.jpg
+*.jpeg
+*.gif
+
+# 特别忽略的文件
+start-server.bat
